@@ -1,3 +1,4 @@
+import SkillScanner from '@/components/upload/skill-scanner'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -28,9 +29,15 @@ export default function SkillMdValidatorPage() {
         <p className="mt-5 max-w-3xl text-lg leading-8 text-on-surface-secondary">
           A SKILL.md file tells an AI agent how to behave. Validate its instructions and the files around it before you give that skill access to your environment.
         </p>
-        <Link href="/#upload" className="mt-8 inline-flex rounded-lg bg-shield-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-shield-700">
-          Validate a skill for free
-        </Link>
+      </section>
+      <div className="mt-8"><SkillScanner initialTab="paste" /></div>
+      <section className="glass-card p-7">
+        <h2 className="text-xl font-bold text-on-surface">What can a pasted SKILL.md miss?</h2>
+        <p className="mt-3 leading-7 text-on-surface-secondary">Suppose a file has valid name and description fields and asks an agent to run scripts/export.py. The pasted text reveals that reference, but cannot show where the script sends data. Upload the folder, inspect the script and compare its destinations with the stated purpose.</p>
+        <div className="mt-4 flex flex-wrap gap-4 text-primary underline">
+          <Link href="/trust/github/anthropics/skills">Inspect a sample report</Link>
+          <Link href="/research">How to interpret findings</Link>
+        </div>
       </section>
 
       <section className="mt-8 grid gap-6 md:grid-cols-2">

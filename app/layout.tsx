@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PublicPageViews from "@/components/public-page-views";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
@@ -127,7 +128,7 @@ export default function RootLayout({
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-H3NN0HQLQW" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-H3NN0HQLQW');`,
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-H3NN0HQLQW',{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+'/',page_referrer:''});`,
           }}
         />
       </head>
@@ -147,6 +148,7 @@ export default function RootLayout({
         <TopNavBar />
         <main id="main-content" tabIndex={-1} className="relative z-10 flex min-h-[calc(100dvh-3.5rem)] flex-col pb-20 md:ml-56 md:min-h-dvh md:pb-0">
           <div className="flex-1">
+            <PublicPageViews />
             <ToastProvider>{children}</ToastProvider>
           </div>
           <footer className="border-t border-outline-variant/40 bg-surface-container-lowest/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-5 text-sm text-on-surface-secondary">

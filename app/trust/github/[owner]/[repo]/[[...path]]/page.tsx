@@ -16,6 +16,13 @@ type Props = {
   params: Promise<{ owner: string; repo: string; path?: string[] }>
 }
 
+function findingContext(path = '') {
+  if (/(^|\/)skill\.md$/i.test(path)) return 'Agent instructions · Check whether the skill directs an agent to perform this action.'
+  if (/\.(mdx?|rst|txt)$/i.test(path)) return 'Text or documentation · Verify whether this is an example or a step the agent follows.'
+  if (/\.(sh|py|js|ts|ps1|mjs|cjs|bat)$/i.test(path)) return 'Script or source code · Trace whether setup or runtime calls this line.'
+  return 'Static match · Check the entry point and permissions before drawing a conclusion.'
+}
+
 const severityOrder: Record<Finding['severity'], number> = {
   critical: 0,
   high: 1,
@@ -41,8 +48,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!readModel) return { title: 'Trust report unavailable', robots: { index: false, follow: false } }
   const result = readModel.effective
 
-  const decision = buildInstallDecision(result, null)
-  const title = `${target.owner}/${target.repo} — ${decision.label}`
+  const decision = buildInstallDecision(result, readModel.review?.status === 'awaiting_approval' ? 'pending' : readModel.review?.status === 'completed' ? 'approved' : null)
+  const label = [target.owner, target.repo, target.path].filter(Boolean).join('/')
+  const title = `${label} security report — ${decision.label}`
   const description = `${result.skillName} scored ${result.overallScore}/100 with ${result.findings.length} findings in its latest default-branch AI Skill Shield scan.`
   const canonical = githubTrustPath(target)
   const image = githubTrustImagePath(target)
@@ -50,6 +58,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    ...(result.coverage?.status !== 'complete' || result.dependencyAdvisories?.status === 'unavailable'
+      ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical },
     openGraph: { title, description, type: 'article', url: canonical, images: [{ url: image, width: 1200, height: 630, alt: 'AI Skill Shield public trust report' }] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
@@ -100,7 +110,7 @@ export default async function TrustPage({ params }: Props) {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-shield-600">Trust report</p>
-              <h1 className="mt-2 break-words text-3xl font-bold tracking-tight text-on-surface sm:text-4xl">{repoLabel}</h1>
+              <h1 className="mt-2 break-words text-3xl font-bold tracking-tight text-on-surface sm:text-4xl">{repoLabel} security report</h1>
               {target.path && <p className="mt-1 break-all font-mono text-sm text-on-surface-secondary">/{target.path}</p>}
               <p className="mt-3 max-w-2xl text-base leading-6 text-on-surface-secondary">{meta.description || result.skillName}</p>
               <a
@@ -146,6 +156,7 @@ export default async function TrustPage({ params }: Props) {
             <p className="text-xs font-semibold uppercase tracking-wider opacity-70">Install decision</p>
             <h2 className="mt-2 text-2xl font-bold">{decision.label}</h2>
             <p className="mt-2 text-sm leading-6 opacity-90">{decision.summary}</p>
+            <p className="mt-3 text-sm">Severity describes potential impact. Static matches alone do not prove execution or malicious intent. <Link href="/research" className="underline">How to interpret this report</Link></p>
           </div>
           <div className="rounded-xl border border-outline bg-surface-secondary/50 p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-secondary">Scan identity</p>
@@ -206,7 +217,10 @@ export default async function TrustPage({ params }: Props) {
                 <span className={`w-fit shrink-0 rounded-full px-2 py-1 text-[10px] font-bold uppercase leading-none sm:w-20 sm:text-center ${severityClasses[finding.severity]}`}>
                   {finding.severity}
                 </span>
-                <span className="font-medium text-on-surface">{finding.title}</span>
+                <div>
+                  <span className="font-medium text-on-surface">{finding.title}</span>
+                  <p className="text-xs text-on-surface-secondary">{findingContext(finding.filePath)}</p>
+                </div>
                 <span className="sm:ml-auto font-mono text-xs text-on-surface-secondary">{finding.filePath || 'SKILL.md'}{finding.lineNumber ? `:${finding.lineNumber}` : ''}</span>
               </li>
             ))}

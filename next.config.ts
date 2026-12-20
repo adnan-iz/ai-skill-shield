@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const isProduction = process.env.NODE_ENV === "production";
 
 function buildContentSecurityPolicy() {
-  const scriptSources = ["'self'", "'unsafe-inline'"];
+  const scriptSources = ["https://www.googletagmanager.com/gtag/js", "'self'", "'unsafe-inline'"];
 
   if (!isProduction) {
     scriptSources.push("'unsafe-eval'");
@@ -12,10 +12,10 @@ function buildContentSecurityPolicy() {
   return [
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' blob: data:",
     "font-src 'self' https://fonts.gstatic.com",
-    "connect-src 'self' https://api.github.com https://raw.githubusercontent.com",
+    "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://www.google-analytics.com https://region1.google-analytics.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

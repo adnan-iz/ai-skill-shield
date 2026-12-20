@@ -1,8 +1,9 @@
+import SkillScanner from '@/components/upload/skill-scanner'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Claude Code Skill Security',
+  title: 'Claude Code Skill Security Scanner',
   description: 'Review Claude Code skills before installation. Scan SKILL.md files and GitHub repositories for risky instructions, commands, secrets, and permissions.',
   alternates: { canonical: '/claude-code-skill-security' },
   openGraph: {
@@ -21,9 +22,15 @@ export default function ClaudeCodeSkillSecurityPage() {
         <p className="mt-5 max-w-3xl text-lg leading-8 text-on-surface-secondary">
           Third-party Claude Code skills can influence agent behavior and may include supporting scripts or external integrations. Review the full skill package before installing it in a trusted workspace.
         </p>
-        <Link href="/#upload" className="mt-8 inline-flex rounded-lg bg-shield-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-shield-700">
-          Scan a Claude Code skill
-        </Link>
+      </section>
+      <div className="mt-8"><SkillScanner /></div>
+      <section className="glass-card p-7">
+        <h2 className="text-xl font-bold text-on-surface">How should I review a Claude Code skill that runs a helper?</h2>
+        <p className="mt-3 leading-7 text-on-surface-secondary">For a pull request summarizer, start with the command named in SKILL.md. Check whether the helper only reads the diff or also writes files and sends context to a service. Inspect the actual helper at the scanned commit. Test on a disposable repository with no production credentials.</p>
+        <div className="mt-4 flex flex-wrap gap-4 text-primary underline">
+          <Link href="/trust/github/anthropics/skills">Inspect a sample report</Link>
+          <Link href="/research">How to interpret findings</Link>
+        </div>
       </section>
 
       <section className="mt-8 grid gap-6 md:grid-cols-3">

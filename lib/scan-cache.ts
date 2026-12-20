@@ -5,7 +5,7 @@ import type { SkillInput, ValidationResult } from '@/lib/validator/types'
 import type { ExplorerMetaItem } from '@/lib/explorer'
 
 const EXPLORE_CACHE_KEY = 'skillshield:explore:public-results'
-const EXPLORE_ITEMS_CACHE_KEY = 'skillshield:explore:public-items:v3'
+const EXPLORE_ITEMS_CACHE_KEY = 'skillshield:explore:public-items:v4'
 const IN_MEMORY_TTL_MS = 5 * 60 * 1000
 
 interface MemoryCacheEntry<T> {

@@ -1,3 +1,4 @@
+import SkillScanner from '@/components/upload/skill-scanner'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -74,12 +75,15 @@ export default function AiSkillCheckerPage() {
         <p className="mt-5 max-w-3xl text-lg leading-8 text-on-surface-secondary">
           Check an AI agent skill before you install it. AI Skill Shield scans SKILL.md files, skill packages, and public GitHub repositories for the risks that matter when an agent can run code or access your environment.
         </p>
-        <Link
-          href="/#upload"
-          className="mt-8 inline-flex rounded-lg bg-shield-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-shield-700"
-        >
-          Start a free scan
-        </Link>
+      </section>
+      <div className="mt-8"><SkillScanner /></div>
+      <section className="glass-card p-7">
+        <h2 className="text-xl font-bold text-on-surface">Is a high score enough to approve a skill?</h2>
+        <p className="mt-3 leading-7 text-on-surface-secondary">No. Imagine a calendar helper that asks for write access to every calendar. Even clean code can exceed the permissions needed to list meetings. Compare the requested scope with the task, review the flagged files and test with a disposable calendar before approval.</p>
+        <div className="mt-4 flex flex-wrap gap-4 text-primary underline">
+          <Link href="/trust/github/anthropics/skills">Inspect a sample report</Link>
+          <Link href="/research">How to interpret findings</Link>
+        </div>
       </section>
 
       <section className="mt-8 grid gap-6 lg:grid-cols-2">

@@ -31,6 +31,7 @@ export interface ExplorerItem {
 }
 
 export interface ExplorerMetaItem {
+  complete?: boolean
   resultId: string
   skillName: string
   overallScore: number
@@ -107,6 +108,7 @@ export function explorerItemFromMeta(row: ExplorerMetaRow): ExplorerMetaItem | n
 
   return {
     resultId: row.id,
+    complete: row.scanComplete === true,
     skillName: row.skillName || '',
     overallScore: score,
     riskLevel: row.riskLevel || 'safe',

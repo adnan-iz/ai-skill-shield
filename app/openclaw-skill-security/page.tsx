@@ -1,3 +1,4 @@
+import SkillScanner from '@/components/upload/skill-scanner'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -21,9 +22,15 @@ export default function OpenClawSkillSecurityPage() {
         <p className="mt-5 max-w-3xl text-lg leading-8 text-on-surface-secondary">
           Check an OpenClaw skill before installation. AI Skill Shield helps you inspect SKILL.md instructions, supporting files, and repository signals that can affect your agent and its environment.
         </p>
-        <Link href="/#upload" className="mt-8 inline-flex rounded-lg bg-shield-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-shield-700">
-          Scan an OpenClaw skill
-        </Link>
+      </section>
+      <div className="mt-8"><SkillScanner /></div>
+      <section className="glass-card p-7">
+        <h2 className="text-xl font-bold text-on-surface">Does an OpenClaw reminder skill need access to my contacts?</h2>
+        <p className="mt-3 leading-7 text-on-surface-secondary">A reminder sent to a fixed channel may only need permission to post there. If setup asks for an address book or access to all conversations, check which step uses that permission. Try the skill in a private test channel with synthetic messages before granting broader access.</p>
+        <div className="mt-4 flex flex-wrap gap-4 text-primary underline">
+          <Link href="/trust/github/anthropics/skills">Inspect a sample report</Link>
+          <Link href="/research">How to interpret findings</Link>
+        </div>
       </section>
 
       <section className="mt-8 grid gap-6 md:grid-cols-2">

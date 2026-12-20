@@ -1,6 +1,6 @@
 import { ensureDatabase, getDatabase } from '@/lib/db'
 import { validationResults } from '@/lib/db/schema'
-import { and, eq, count, desc, gt, inArray, isNull, lt, ne, or } from 'drizzle-orm'
+import { sql, and, eq, count, desc, gt, inArray, isNull, lt, ne, or } from 'drizzle-orm'
 import { normalizeGitHubSkillPath, trustTargetForResult } from '@/lib/trust'
 import type { ValidationResult } from '@/lib/validator/types'
 import { normalizeValidationResult } from '@/lib/validator/normalize-result'
@@ -103,7 +103,12 @@ export async function getLatestGitHubResult(
   const rows = await db
     .select({ result: validationResults.result })
     .from(validationResults)
-    .where(or(isNull(validationResults.expiresAt), gt(validationResults.expiresAt, Date.now())))
+    .where(and(
+      or(isNull(validationResults.expiresAt), gt(validationResults.expiresAt, Date.now())),
+      // Legacy rows can predate the owner/repo columns. Always verify the source below.
+      or(isNull(validationResults.sourceOwner), sql`lower(${validationResults.sourceOwner}) = ${owner.toLowerCase()}`),
+      or(isNull(validationResults.sourceRepo), sql`lower(${validationResults.sourceRepo}) = ${repo.toLowerCase()}`),
+    ))
     .orderBy(desc(validationResults.createdAt))
 
   const normalizedOwner = owner.toLowerCase()
@@ -197,10 +202,9 @@ export async function getRecentExplorerItems(): Promise<ExplorerMetaItem[]> {
     .from(validationResults)
     .where(
       and(
-        or(
-          isNull(validationResults.expiresAt),
-          gt(validationResults.expiresAt, Date.now())
-        ),
+        // saveResult grants durable retention only to verified public default-branch targets.
+        isNull(validationResults.expiresAt),
+        eq(validationResults.sourceType, 'github'),
         ne(validationResults.skillName, 'unnamed-skill')
       )
     )

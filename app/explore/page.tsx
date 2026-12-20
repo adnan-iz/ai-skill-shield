@@ -1,3 +1,5 @@
+import { notFound } from 'next/navigation'
+import { directoryPage, PAGE_SIZE } from '@/lib/discovery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ExplorerMetaItem, TrustBand } from '@/lib/explorer'
@@ -5,12 +7,6 @@ import { githubTrustPath } from '@/lib/trust'
 import { getRecentExplorerItems } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: 'Explore Verified Agent Skills',
-  description: 'Search verified public agent skills by category, vendor, and trust score.',
-  alternates: { canonical: '/explore' },
-}
 
 type SearchParams = {
   q?: string | string[]
@@ -21,7 +17,20 @@ type SearchParams = {
   page?: string | string[]
 }
 
-const PAGE_SIZE = 12
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  const raw = await searchParams
+  const page = Number(first(raw.page) || 1)
+  const filtered = [raw.q, raw.trust, raw.category, raw.vendor, raw.sort].some(v => first(v))
+  const title = 'AI Agent Skill Security Reports' + (page > 1 ? ' – Page ' + page : '')
+  const description = 'Browse public GitHub skill scans by vendor, category and risk. Check the evidence behind each installation recommendation.'
+  const canonical = directoryPage(page)
+  return {
+    title, description,
+    alternates: { canonical: filtered ? null : canonical },
+    openGraph: { title, description, url: canonical },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  }
+}
 
 function first(value?: string | string[]): string {
   return Array.isArray(value) ? value[0] || '' : value || ''
@@ -47,7 +56,8 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const category = first(raw.category)
   const vendor = first(raw.vendor)
   const sort = first(raw.sort) || 'newest'
-  const requestedPage = Math.max(1, Number.parseInt(first(raw.page) || '1', 10) || 1)
+  const requestedPage = Number(first(raw.page) || 1)
+  if (!Number.isSafeInteger(requestedPage) || requestedPage < 1) notFound()
 
   const allItems = await getRecentExplorerItems()
   const categories = countBy(allItems, 'category')
@@ -67,7 +77,8 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   })
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const page = Math.min(requestedPage, pageCount)
+  if (requestedPage > pageCount) notFound()
+  const page = requestedPage
   const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const base = { q, trust, category, vendor, sort: sort === 'newest' ? undefined : sort }
   const trustedCount = allItems.filter((item) => item.trust === 'trusted').length
@@ -76,11 +87,12 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
     <main className="mx-auto max-w-7xl px-4 py-10">
       <header className="relative mb-8 overflow-hidden rounded-3xl border border-shield-200 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,.2),transparent_35%),linear-gradient(135deg,#07140f,#10261d)] px-6 py-9 text-white sm:px-10">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-shield-300">Open trust index</p>
-        <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">Find agent skills worth trusting.</h1>
+        <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">AI agent skill security reports</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Every listing links to evidence from a public default-branch scan. Search the corpus, compare vendors, and inspect risks before installation.</p>
+        <Link href="/research" className="mt-4 inline-block underline">View scan statistics and methodology →</Link>
         <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            ['Verified skills', allItems.length],
+            ['Public scans', allItems.length],
             ['Trusted', trustedCount],
             ['Categories', categories.length],
             ['Vendors', vendors.length],

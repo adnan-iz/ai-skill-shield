@@ -1,16 +1,20 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/site'
+import { getRecentExplorerItems } from '@/lib/store'
+import { corePaths, directoryPage, PAGE_SIZE, reportPaths } from '@/lib/discovery'
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: SITE_URL, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
-    { url: `${SITE_URL}/ai-skill-checker`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${SITE_URL}/skill-md-validator`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/claude-code-skill-security`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/openclaw-skill-security`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/explore`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/compare`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/rules`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/docs/api`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
-  ]
+export const dynamic = 'force-dynamic'
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const paths = [...corePaths]
+  try {
+    const items = await getRecentExplorerItems()
+    for (let page = 2; page <= Math.ceil(items.length / PAGE_SIZE); page++) {
+      paths.push(directoryPage(page))
+    }
+    paths.push(...reportPaths(items))
+  } catch {
+    console.error('Public report index unavailable. Serving core sitemap only.')
+  }
+  return paths.map(path => ({ url: new URL(path, SITE_URL).href }))
 }

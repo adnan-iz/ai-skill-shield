@@ -4,18 +4,20 @@ import { describe, expect, test } from 'vitest'
 
 const root = process.cwd()
 const pageSource = readFileSync(join(root, 'app', 'page.tsx'), 'utf8')
+const scanner = readFileSync(join(root, 'components/upload/skill-scanner.tsx'), 'utf8')
 const globalsSource = readFileSync(join(root, 'app', 'globals.css'), 'utf8')
 
 describe('homepage motion contract', () => {
   test('keeps GitHub repo as the default homepage tab', () => {
-    expect(pageSource).toContain("useState<Tab>('url')")
-    expect(pageSource).toContain("['url', 'GitHub Repo']")
+    expect(pageSource).toContain('<SkillScanner allowRescan />')
+    expect(scanner).toContain("initialTab = 'url'")
+    expect(scanner).toContain("['url', 'GitHub Repo']")
   })
 
   test('automatically starts scans linked from trust reports', () => {
-    expect(pageSource).toContain("new URLSearchParams(window.location.search).get('url')")
-    expect(pageSource).toContain('void handleUrlParse(target, true)')
-    expect(pageSource).toContain('rescanStarted.current = true')
+    expect(scanner).toContain("new URLSearchParams(window.location.search).get('url')")
+    expect(scanner).toContain('void handleUrlParse(target, true)')
+    expect(scanner).toContain('rescanStarted.current = true')
   })
 
   test('exposes cinematic-lift motion hooks in homepage markup', () => {

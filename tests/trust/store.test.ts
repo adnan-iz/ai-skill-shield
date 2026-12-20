@@ -72,5 +72,13 @@ test.skipIf(!testDatabaseUrl)('GitHub scans are compressed, durable, and backwar
   await saveResult(privateUpload)
   expect((await getRecentPublicResults()).some((scan) => scan.id === privateUpload.id)).toBe(false)
 
+  const temporary = makeGitHubResult()
+  temporary.source!.repo = 'temporary'
+  temporary.source!.repositoryMeta!.isDefaultBranchHead = false
+  await saveResult(temporary)
+  const { getRecentExplorerItems } = await import('@/lib/store')
+  const entries = await getRecentExplorerItems()
+  expect(entries.map(item => item.resultId)).toEqual([result.id])
+
   await client.end()
 })

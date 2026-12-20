@@ -77,7 +77,7 @@ export default function ScoreGauge({ score, riskLevel, compact = false }: ScoreG
             className={`${compact ? 'text-3xl' : 'text-5xl'} font-bold ${color} transition-colors duration-500`}
             style={compact ? { textShadow: `0 0 16px ${strokeColorVar}` } : undefined}
           >
-            {animatedScore}{compact && <span className="text-base">%</span>}
+            {score}{compact && <span className="text-base">%</span>}
           </span>
           {!compact && <span className="text-xs font-medium text-on-surface-secondary">/ 100</span>}
           {compact && <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-secondary">Static score</span>}
