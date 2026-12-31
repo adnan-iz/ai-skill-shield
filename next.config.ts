@@ -36,6 +36,13 @@ const nextConfig: NextConfig = {
         destination: "https://ai-skill-shield.suppeng.com/:path*",
         permanent: true,
       },
+      {
+        // Pages only: webhook senders, API clients and README badges keep working on the old host.
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "aiskillshield.suppeng.com" }],
+        destination: "https://ai-skill-shield.suppeng.com/:path",
+        permanent: true,
+      },
     ];
   },
   async headers() {

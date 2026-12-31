@@ -5,6 +5,7 @@ import ScoreGauge from '@/components/report/score-gauge'
 import ReviewStatus from '@/components/report/review-status'
 import { notFound } from 'next/navigation'
 import TrustActions from '@/components/trust/trust-actions'
+import { isReportIndexable } from '@/lib/discovery'
 import { buildInstallDecision } from '@/lib/report/install-decision'
 import { githubBadgePath, githubTrustImagePath, githubTrustPath, parseGitHubTrustTarget } from '@/lib/trust'
 import { getPublicTrustReadModel } from '@/lib/trust-server'
@@ -58,8 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    ...(result.coverage?.status !== 'complete' || result.dependencyAdvisories?.status === 'unavailable'
-      ? { robots: { index: false, follow: true } } : {}),
+    ...(isReportIndexable(result, decision.label, readModel.review) ? {} : { robots: { index: false, follow: true } }),
     alternates: { canonical },
     openGraph: { title, description, type: 'article', url: canonical, images: [{ url: image, width: 1200, height: 630, alt: 'AI Skill Shield public trust report' }] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
