@@ -1,6 +1,7 @@
 import { ensureDatabase, getDatabase } from '@/lib/db'
 import { validationResults } from '@/lib/db/schema'
 import { sql, and, eq, count, desc, gt, inArray, isNull, lt, ne, or } from 'drizzle-orm'
+import { buildInstallDecision } from '@/lib/report/install-decision'
 import { normalizeGitHubSkillPath, trustTargetForResult } from '@/lib/trust'
 import type { ValidationResult } from '@/lib/validator/types'
 import { normalizeValidationResult } from '@/lib/validator/normalize-result'
@@ -69,6 +70,7 @@ export async function saveResult(result: ValidationResult): Promise<void> {
     description,
     searchable,
     scanComplete: normalized.coverage?.status === 'complete' && normalized.dependencyAdvisories?.status !== 'unavailable',
+    installBlocked: buildInstallDecision(normalized, null).label === 'Do Not Install',
   })
   await invalidateExploreCache()
 }
@@ -198,6 +200,7 @@ export async function getRecentExplorerItems(): Promise<ExplorerMetaItem[]> {
       description: validationResults.description,
       searchable: validationResults.searchable,
       scanComplete: validationResults.scanComplete,
+      installBlocked: validationResults.installBlocked,
     })
     .from(validationResults)
     .where(

@@ -18,6 +18,7 @@ export const validationResults = pgTable('validation_results', {
   description: text('description'),
   searchable: text('searchable'),
   scanComplete: boolean('scan_complete'),
+  installBlocked: boolean('install_blocked'),
 })
 
 export const rateLimits = pgTable('rate_limits', {

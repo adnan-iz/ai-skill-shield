@@ -5,6 +5,7 @@ export type TrustBand = 'trusted' | 'caution' | 'restricted'
 
 export interface ExplorerMetaRow {
   scanComplete?: boolean | null
+  installBlocked?: boolean | null
   id: string
   sourceOwner: string | null
   sourceRepo: string | null
@@ -32,6 +33,7 @@ export interface ExplorerItem {
 
 export interface ExplorerMetaItem {
   complete?: boolean
+  installBlocked?: boolean
   resultId: string
   skillName: string
   overallScore: number
@@ -109,6 +111,8 @@ export function explorerItemFromMeta(row: ExplorerMetaRow): ExplorerMetaItem | n
   return {
     resultId: row.id,
     complete: row.scanComplete === true,
+    // Rows saved before the column existed only carry the risk level.
+    installBlocked: row.installBlocked ?? row.riskLevel === 'critical',
     skillName: row.skillName || '',
     overallScore: score,
     riskLevel: row.riskLevel || 'safe',
